@@ -1,0 +1,50 @@
+CHIP ALUControl {
+
+IN op[3];
+OUT zx,nx,zy,ny,f,no;
+
+PARTS:
+    And(a= op[2], b= true, out= A);
+    And(a= op[1], b= true, out= B);
+    And(a= op[0], b= true, out= C);
+    Not(in=A , out=nA );
+    Not(in=B , out=nB );
+    Not(in=C , out=nC );
+
+    // zx: nAnBnC ∪ nABC ∪ AnBC ∪ ABnC
+    And(a= nA, b= nB, out= nAnB); 
+    And(a= nAnB, b= nC, out= nAnBnC); 
+
+    And(a= B, b= C, out= BC);  
+    And(a= nA, b=BC, out= nABC);
+
+    And(a= A, b= nB, out= AnB);
+    And(a= AnB, b= C, out= AnBC);
+
+    And(a= A, b= B, out= AB);
+    And(a= AB,b=nC, out= ABnC);
+
+    Or(a=nAnBnC , b=nABC, out= tmp1);
+    Or(a=AnBC , b=ABnC,   out= tmp2);
+    Or(a=tmp1 , b= tmp2,  out= zx);
+
+    // nx:  A ∪ BC
+    Or(a= A, b= BC, out= nx);
+
+    // zy:  nAnB
+    And(a= nA, b= nB, out= zy);  
+
+    // ny: BC ∪ nAB ∪nAC
+    And(a= nA, b= B, out= nAB);
+    And(a= nA, b= C, out= nAC);
+    Or(a= nAB, b= nAC, out= tmpnb1);
+    Or(a= tmpnb1, b= BC, out= ny);
+
+    // f:  nA ∪ nC
+    Or(a= nA, b= nC, out=f); 
+
+    // no: A ∪ B ∪ C
+    Or(a= A, b= B, out=AorB );
+    Or(a= AorB, b= C, out=no );
+    
+}
