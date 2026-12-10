@@ -1,0 +1,12 @@
+CHIP Decoder24 {
+    IN  sel[2];
+    OUT y0,y1,y2,y3;
+
+    PARTS:
+        Not(in=sel[0], out = notSel0);        
+        Not(in=sel[1], out = notSel1) ;      
+        And(a=notSel1, b=notSel0, out= y0 );
+        And(a=notSel1, b=sel[0],  out= y1 );
+        And(a=sel[1],  b=notSel0, out= y2 );
+        And(a=sel[1],  b=sel[0],  out= y3 );    
+}

@@ -1,0 +1,46 @@
+CHIP Mux4way16 {
+    IN a[16], b[16],c[16],d[16],sel[2];
+    OUT out[16];
+
+    PARTS:
+        // decoder
+        Not(in=sel[0], out = notSel0);        
+        Not(in=sel[1], out = notSel1) ;      
+        And(a=notSel1, b=notSel0, out= sign00 );
+        And(a=notSel1, b=sel[0],  out= sign01 );
+        And(a=sel[1],  b=notSel0, out= sign10 );
+        And(a=sel[1],  b=sel[0],  out= sign11 );
+
+        // change  bandwidth
+        And16(  a[0]=sign00,  a[1]=sign00, a[2]=sign00, a[3]=sign00, 
+                a[4]=sign00,  a[5]=sign00, a[6]=sign00, a[7]=sign00, 
+                a[8]=sign00,  a[9]=sign00, a[10]=sign00,a[11]=sign00, 
+                a[12]=sign00, a[13]=sign00,a[14]=sign00,a[15]=sign00, 
+                b[0..15]= true,out=oSign00);
+        And16(  a[0]=sign01, a[1]=sign01, a[2]=sign01, a[3]=sign01, 
+                a[4]=sign01, a[5]=sign01, a[6]=sign01, a[7]=sign01, 
+                a[8]=sign01, a[9]=sign01, a[10]=sign01,a[11]=sign01, 
+                a[12]=sign01,a[13]=sign01,a[14]=sign01,a[15]=sign01, 
+                b[0..15]= true,out=oSign01 );
+        And16(  a[0]=sign10, a[1]=sign10, a[2]=sign10, a[3]=sign10, 
+                a[4]=sign10, a[5]=sign10, a[6]=sign10, a[7]=sign10, 
+                a[8]=sign10, a[9]=sign10, a[10]=sign10,a[11]=sign10, 
+                a[12]=sign10,a[13]=sign10,a[14]=sign10,a[15]=sign10, 
+                b[0..15]= true,out=oSign10 );
+        And16(  a[0]=sign11, a[1]=sign11, a[2]=sign11, a[3]=sign11, 
+                a[4]=sign11, a[5]=sign11, a[6]=sign11, a[7]=sign11, 
+                a[8]=sign11, a[9]=sign11, a[10]=sign11,a[11]=sign11, 
+                a[12]=sign11,a[13]=sign11,a[14]=sign11,a[15]=sign11, 
+                b[0..15]= true,out=oSign11 );
+
+        And16(a =a, b = oSign00, out = out00);
+        And16(a =b, b = oSign01, out = out01);
+        And16(a =c, b = oSign10, out = out10);
+        And16(a =d, b = oSign11, out = out11);
+
+        Or16(a= out00, b= out01, out = out1);
+        Or16(a= out10, b= out11, out = out2);
+        Or16(a= out1,  b= out2, out= out);
+
+}
+

@@ -1,0 +1,17 @@
+CHIP Demux4Way {
+    IN in,sel[2];
+    OUT a,b,c,d;
+
+    PARTS:
+        Not(in=sel[0], out = notSel0);        
+        Not(in=sel[1], out = notSel1) ;      
+        And(a=notSel1, b=notSel0, out= sign00 );
+        And(a=notSel1, b=sel[0],  out= sign01 );
+        And(a=sel[1],  b=notSel0, out= sign10 );
+        And(a=sel[1],  b=sel[0],  out= sign11 );
+
+        And(a =in, b = sign00, out = a);
+        And(a =in, b = sign01, out = b);
+        And(a =in, b = sign10, out = c);
+        And(a =in, b = sign11, out = d);
+}

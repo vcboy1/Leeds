@@ -1,0 +1,22 @@
+CHIP Mux4way {
+    IN a, b,c,d,sel[2];
+    OUT out;
+
+    PARTS:
+        Not(in=sel[0], out = notSel0);        
+        Not(in=sel[1], out = notSel1) ;      
+        And(a=notSel1, b=notSel0, out= sign00 );
+        And(a=notSel1, b=sel[0],  out= sign01 );
+        And(a=sel[1],  b=notSel0, out= sign10 );
+        And(a=sel[1],  b=sel[0],  out= sign11 );
+
+        And(a =a, b = sign00, out = out00);
+        And(a =b, b = sign01, out = out01);
+        And(a =c, b = sign10, out = out10);
+        And(a =d, b = sign11, out = out11);
+
+        Or(a= out00, b= out01, out = out1);
+        Or(a= out10, b= out11, out = out2);
+        Or(a= out1,  b= out2, out= out);
+}
+
