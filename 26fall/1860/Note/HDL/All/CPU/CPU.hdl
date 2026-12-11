@@ -1,0 +1,70 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/5/CPU.hdl
+/**
+ * The Hack Central Processing unit (CPU).
+ * Parses the binary code in the instruction input and executes it according to the
+ * Hack machine language specification. In the case of a C-instruction, computes the
+ * function specified by the instruction. If the instruction specifies to read a memory
+ * value, the inM input is expected to contain this value. If the instruction specifies
+ * to write a value to the memory, sets the outM output to this value, sets the addressM
+ * output to the target address, and asserts the writeM output (when writeM = 0, any
+ * value may appear in outM).
+ * If the reset input is 0, computes the address of the next instruction and sets the
+ * pc output to that value. If the reset input is 1, sets pc to 0.
+ * Note: The outM and writeM outputs are combinational: they are affected by the
+ * instruction's execution during the current cycle. The addressM and pc outputs are
+ * clocked: although they are affected by the instruction's execution, they commit to
+ * their new values only in the next cycle.
+ */
+CHIP CPU {
+
+    IN  inM[16],         // M value input  (M = contents of RAM[A])
+        instruction[16], // Instruction for execution
+        reset;           // Signals whether to re-start the current
+                         // program (reset==1) or continue executing
+                         // the current program (reset==0).
+
+    OUT outM[16],        // M value output
+        writeM,          // Write to M? 
+        addressM[15],    // Address in data memory (of M)
+        pc[15];          // address of next instruction
+
+    PARTS:
+    // loadRegA条件： A指令 或 C指令且第5位为1
+    Not(in= instruction[15], out= aInstruction);
+    Not(in= aInstruction,    out= cInstruction);
+    And(a=cInstruction , b= instruction[5], out= cLoadRegA );
+    Or(a=aInstruction , b= cLoadRegA, out= loadRegA );
+
+    // Register D & A
+    Mux16(a= instruction, b= outALUM, sel=instruction[15] , out= inRegA);
+    ARegister(in= inRegA, load= loadRegA, out= outRegA, out[0..14]=addressM );
+    Mux16(b= inM, a=outRegA, sel= instruction[12], out= outRegA2);
+    DRegister(in=outALUM , load=  instruction[4], out=outRegD );
+    
+    // ALU & writeM
+    ALU(x= outRegD, y =outRegA2, 
+        zx= instruction[11], nx= instruction[10], 
+        zy= instruction[9] , ny= instruction[8] ,
+        f = instruction[7] , no= instruction[6], 
+        out=outALUM ,        out = outM,
+        zr= zr, ng= ng);
+    And(a= instruction[3], b=instruction[15] , out=writeM );
+
+    // jump条件：  C指令且J (j1, j2, j3, zr, ng) = 1 
+    Or(a= zr, b= ng , out= le0 );
+    Not(in=le0 , out=gt0 );
+    
+    And(a=ng , b=instruction[2] , out=f1 );
+    And(a=zr , b=instruction[1] , out=f2 );
+    Or(a=f1 , b= f2, out= f12);
+
+    And(a=gt0 , b=instruction[0], out= f3);
+    Or(a= f12, b= f3, out= jump);
+    And(a= jump , b=instruction[15] , out= loadPC);
+
+    //下一地址指令处理
+    PC(in=outRegA , load= loadPC, inc=true , reset=reset , out[0..14]= pc);
+}

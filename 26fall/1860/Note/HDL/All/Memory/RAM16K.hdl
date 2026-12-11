@@ -1,0 +1,28 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/3/b/RAM16K.hdl
+/**
+ * Memory of 16K 16-bit registers.
+ * If load is asserted, the value of the register selected by
+ * address is set to in; Otherwise, the value does not change.
+ * The value of the selected register is emitted by out.
+ */
+CHIP RAM16K {
+    IN in[16], load, address[14];
+    OUT out[16];
+
+    PARTS:
+        DMux4Way(in= load, sel=address[12..13] , 
+                a=ram000 , b= ram001, c= ram010, d= ram011);
+
+        
+        RAM4K(in=in , load= ram000,address= address[0..11], out= outram000);
+        RAM4K(in=in , load= ram001,address= address[0..11], out= outram001);
+        RAM4K(in=in , load= ram010,address= address[0..11], out= outram010);
+        RAM4K(in=in , load= ram011,address= address[0..11], out= outram011);
+                           
+
+        Mux4Way16(a=outram000 , b= outram001, c= outram010, d= outram011, 
+                sel= address[12..13],out= out);      
+}
