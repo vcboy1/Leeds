@@ -47,17 +47,30 @@ CHIP ALU {
     PARTS:
 
     // a input processing, controlled by the 'za' and 'na' bits
-    
+    Mux16(a= a,     b= false,    sel= za, out=outZa );
+    Not16(in=outZa, out= outNotZa);
+    Mux16(a= outZa, b=outNotZa , sel=na , out=outA );
 
     // b input processing, controlled by the 'zb' and 'nb' bits
+    Mux16(a= b,     b= false,    sel= zb, out=outZb );
+    Not16(in=outZb, out= outNotZb);
+    Mux16(a= outZb, b=outNotZb , sel=nb , out=outB );
    
-
     // Compute both functions and select based on the 'f' bit
-   
+    Add16(a= outA, b= outB , out= outAplusB);
+    And16(a= outA, b= outB , out= outAandB);
+    Mux16(a= outAandB, b=outAplusB , sel=f , out= outResut);
 
     // Output inversion, controlled by the 'no' bit
     // 'out' bit 15 is the 'ng' flag
-   
-    // Compute zr flag
+    Not16(in= outResut, out= outNotResult);
+    Mux16( a= outResut, b= outNotResult , sel= no, 
+          out[0..7]= outLow8, out[8..15] = outHigh8,
+          out = out, out[15] = ng);
     
+    // Compute zr flag
+    Or8Way(in= outLow8,  out= f1 );    
+    Or8Way(in= outHigh8, out= f2 );    
+    Or(a= f1, b= f2, out= nzr);
+    Not(in=nzr , out=zr );
 }
