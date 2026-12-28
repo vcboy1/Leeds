@@ -46,5 +46,4 @@ PARTS:
     // no: A ∪ B ∪ C
     Or(a= A, b= B, out=AorB );
     Or(a= AorB, b= C, out=no );
-    
 }
